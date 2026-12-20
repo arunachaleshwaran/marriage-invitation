@@ -73,8 +73,8 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(4, 28, 32, .75); }
   display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
 }
 .btn svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
-.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); pointer-events: auto; max-width: 100%; }
-.tab { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 600 15px var(--body); cursor: pointer; white-space: nowrap; }
+.tabs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); pointer-events: auto; max-width: 100%; }
+.tab { min-height: 44px; padding: 0 14px; text-align: center; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 600 15px var(--body); cursor: pointer; white-space: nowrap; }
 .tab[aria-selected="true"] { background: var(--deep); color: #f0d48a; }
 .btn:focus-visible, .tab:focus-visible { outline: 3px solid var(--gold-lt); outline-offset: 2px; }
 #nogl { display: none; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--panel); font-size: 14px; }
@@ -153,7 +153,8 @@ const SHOTS = {
 const EV = CONFIG.events;
 let idx = 0;
 let goTo = () => {};   // set once the 3D world exists
-const fromHash = () => Math.max(0, EV.findIndex(e => e.id === location.hash.slice(1)));
+const byId = id => EV.findIndex(e => e.id === id);
+const fromHash = () => { const i = byId(location.hash.slice(1)); return i < 0 ? byId('reception') : i; };   // no or unknown hash opens on Reception
 
 /* ---------- Page text and tabs ---------- */
 // Full names on one line, shrunk to fit; below MIN_NAME_PX the short names take over at the normal size.
