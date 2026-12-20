@@ -54,7 +54,7 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
 .when { margin: 0; font-size: 18px; font-weight: 600; }
 .dock { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .panel {
-  width: min(100%, 460px); padding: 6px 16px 14px; border-radius: 18px; overflow: hidden;
+  width: min(100%, 350px); padding: 6px 16px 14px; border-radius: 18px; overflow: hidden;
   background: var(--panel); border: 1px solid var(--line);
   box-shadow: 0 10px 30px rgba(40, 0, 20, .35); pointer-events: auto;
 }
@@ -66,6 +66,7 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
 .vline { margin: 2px 0 10px; line-height: 1.2; }   /* name and town run on as one paragraph, so a wrapped name leaves the town beside its last word */
 .vname { font: 400 21px/1.2 var(--display); }
 .vaddr { margin-left: 4px; font-size: 15px; white-space: nowrap; }
+.vaddr.below { display: block; margin-left: 0; }
 .btn {
   min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0;
   background: var(--maroon); color: var(--cream); font: 600 15px/1 var(--body);
@@ -164,9 +165,11 @@ function fitNames() {
   if (px >= MIN_NAME_PX) { el.style.fontSize = px + 'px'; return; }
   el.style.whiteSpace = el.style.fontSize = ''; el.textContent = CONFIG.shortNames.join(' & ');
 }
+  // The venue is always two lines: a name that fits on one line sends the town to the second; a wrapped name leaves the town beside its last word.
+  const fitVenue = () => $('v-addr').classList.toggle('below', $('v-name').getClientRects().length < 2);
 fitNames();
-addEventListener('resize', fitNames);
-document.fonts && document.fonts.ready.then(fitNames);   // the display font changes the text width
+  addEventListener('resize', () => { fitNames(); fitVenue(); });
+  document.fonts && document.fonts.ready.then(() => { fitNames(); fitVenue(); });   // the display font changes the text width
 $('when').textContent = CONFIG.dateLine;
 document.title = CONFIG.names.join(' & ') + ' | Invitation';
 EV.forEach(ev => {
@@ -179,7 +182,7 @@ function select(i) {
   idx = clamp(i, 0, EV.length - 1);
   const ev = EV[idx], v = CONFIG.venues[ev.venue];
   $('ev-day').textContent = ev.day; $('ev-title').textContent = ev.title; $('ev-time').textContent = ev.time;
-  $('v-name').textContent = v.name; $('v-addr').textContent = v.address;
+  $('v-name').textContent = v.name; $('v-addr').textContent = v.address; fitVenue();
   $('v-map').href = /^https:\/\//.test(v.mapsUrl) ? v.mapsUrl : 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(v.name + ', ' + v.address);
   $('panel').setAttribute('aria-labelledby', 'tab-' + ev.id);
   [...$('tabs').children].forEach((b, k) => b.setAttribute('aria-selected', String(k === idx)));
