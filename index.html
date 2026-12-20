@@ -64,8 +64,9 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
 .panel h2 { margin: 2px 0 0; font: 400 32px/1.15 var(--display); color: var(--maroon); }
 .time { margin: 0 0 10px; font-size: 22px; font-weight: 600; color: var(--kumkum); }
 .venue { padding-top: 10px; border-top: 1px dashed var(--line); }
-.vname { margin: 2px 0 0; font: 400 21px/1.2 var(--display); }
-.vaddr { margin: 2px 0 10px; font-size: 15px; }
+.vline { margin: 2px 0 10px; line-height: 1.2; }   /* name and town run on as one paragraph, so a wrapped name leaves the town beside its last word */
+.vname { font: 400 21px/1.2 var(--display); }
+.vaddr { margin-left: 4px; font-size: 15px; white-space: nowrap; }
 .btn {
   min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0;
   background: var(--maroon); color: var(--cream); font: 600 15px/1 var(--body);
@@ -102,8 +103,7 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
       <h2 id="ev-title"></h2>
       <p class="time" id="ev-time"></p>
       <div class="venue">
-        <p class="vname" id="v-name"></p>
-        <p class="vaddr" id="v-addr"></p>
+        <p class="vline"><span class="vname" id="v-name"></span> <span class="vaddr" id="v-addr"></span></p>
         <a class="btn" id="v-map" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>Open in Maps</a>
       </div>
     </section>
@@ -145,11 +145,11 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 if (/[?&]thumb\b/.test(location.search)) document.body.classList.add('thumb'); // used to render the link-preview image
 
 /* ---------- Camera and sky for each event, keyed by event id ---------- */
-// look: where the camera aims; yaw/pitch/dist: where it stands; night: 0 golden hour, 1 full night.
+// look: where the camera aims; yaw/pitch/dist: where it stands; night: 0 golden hour, 1 full night; phoneZoom: optional, scales dist on phones (default 1).
 const SHOTS = {
-  engagement: { look: [-13, 2.2, 0], yaw: 0.3,   pitch: 0.08, dist: 14.5, night: 0,   skyTop: '#f2a154', skyBot: '#ffe5b8', ground: '#cfa56b' },
-  reception:  { look: [-13, 2.2, 0], yaw: -0.4,  pitch: 0.06, dist: 14.5, night: 1,   skyTop: '#170c30', skyBot: '#8a2b4a', ground: '#34202e' },
-  wedding:    { look: [14, 4.6, -3], yaw: 0.25,  pitch: 0.12, dist: 25, night: 0.6, skyTop: '#2a2860', skyBot: '#f59a6b', ground: '#4a3340' }
+  engagement: { look: [-13, 2.2, 0], yaw: 0.3,   pitch: 0.08, dist: 14.5, phoneZoom: 1.12, night: 0,   skyTop: '#f2a154', skyBot: '#ffe5b8', ground: '#cfa56b' },
+  reception:  { look: [-13, 2.2, 0], yaw: -0.4,  pitch: 0.06, dist: 14.5, phoneZoom: 1.12, night: 1,   skyTop: '#170c30', skyBot: '#8a2b4a', ground: '#34202e' },
+  wedding:    { look: [14, 4.6, -3], yaw: 0.25,  pitch: 0.12, dist: 25, phoneZoom: 0.9, night: 0.6, skyTop: '#2a2860', skyBot: '#f59a6b', ground: '#4a3340' }
 };
 const EV = CONFIG.events;
 let idx = 0;
@@ -821,13 +821,17 @@ if (R) {
     lightStage(T.night);
   }
   let settle = 0;
-  const lift = () => camera.aspect < 1 ? goal.dist * 0.1 : 0;   // on phones, aim lower so the building clears the panel
+  const dist = () => goal.dist * (camera.aspect < 1 ? goal.phoneZoom ?? 1 : 1);
+  // On phones the panel covers the lower half. Slide the picture up so the aimed-at point sits FOCUS_ABOVE_PANEL px above the panel's top edge.
+  const FOCUS_ABOVE_PANEL = 80;
+  const shift = () => camera.aspect < 1 ? Math.max(0, innerHeight / 2 - ($('panel').getBoundingClientRect().top - FOCUS_ABOVE_PANEL)) : 0;
+  let shiftC = 0;
   const cam = { lx: 0, ly: 0, lz: 0, yaw: 0, pitch: 0, dist: 20 };
   let goal = SHOTS[EV[fromHash()].id], yawT = 0, pitT = 0, yawC = 0, pitC = 0, zoomT = 1, zoomC = 1;
   const setGoal = () => { TK.forEach(k => G[k].set(goal[k])); G.night = goal.night; };
   function snap() {
     setGoal(); TK.forEach(k => T[k].copy(G[k])); T.night = G.night; write();
-    const [x, y, z] = goal.look; Object.assign(cam, { lx: x, ly: y - lift(), lz: z, yaw: goal.yaw, pitch: goal.pitch, dist: goal.dist });
+    const [x, y, z] = goal.look; shiftC = shift(); Object.assign(cam, { lx: x, ly: y, lz: z, yaw: goal.yaw, pitch: goal.pitch, dist: dist() });
   }
   goTo = id => {
     goal = SHOTS[id]; yawT = 0; pitT = 0; zoomT = 1;
@@ -859,13 +863,14 @@ if (R) {
     const dt = Math.min(0.05, (now - prev) / 1000); prev = now; t += dt;
     if (settle > 0) { settle -= dt; const k = 1 - Math.exp(-dt * 2.5); TK.forEach(c => T[c].lerp(G[c], k)); T.night += (G.night - T.night) * k; write(); }
     const k = reduce ? 1 : 1 - Math.exp(-dt * 2.5), k2 = reduce ? 1 : 1 - Math.exp(-dt * 8);
-    const [gx, gy0, gz] = goal.look, gy = gy0 - lift();
+    const [gx, gy, gz] = goal.look;
     cam.lx += (gx - cam.lx) * k; cam.ly += (gy - cam.ly) * k; cam.lz += (gz - cam.lz) * k;
-    cam.yaw += (goal.yaw - cam.yaw) * k; cam.pitch += (goal.pitch - cam.pitch) * k; cam.dist += (goal.dist - cam.dist) * k;
+    cam.yaw += (goal.yaw - cam.yaw) * k; cam.pitch += (goal.pitch - cam.pitch) * k; cam.dist += (dist() - cam.dist) * k;
     yawC += (yawT - yawC) * k2; pitC += (pitT - pitC) * k2; zoomC += (zoomT - zoomC) * k2;
     const yaw = cam.yaw + yawC + (reduce ? 0 : Math.sin(t * 0.2) * 0.04), pit = cam.pitch + pitC, d = cam.dist * zoomC;
     camera.position.set(cam.lx + d * Math.sin(yaw) * Math.cos(pit), cam.ly + d * Math.sin(pit), cam.lz + d * Math.cos(yaw) * Math.cos(pit));
     camera.lookAt(cam.lx, cam.ly, cam.lz);
+    shiftC += (shift() - shiftC) * k; camera.setViewOffset(innerWidth, innerHeight, 0, shiftC, innerWidth, innerHeight);
     sky.position.copy(camera.position); stars.position.copy(camera.position);
     if (!reduce) {
       flameMat.size = 1.15 + 0.12 * Math.sin(t * 9) + 0.08 * Math.sin(t * 13.7);
