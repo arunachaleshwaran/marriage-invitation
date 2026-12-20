@@ -546,35 +546,47 @@ if (R) {
   at(pleats(5.8, 3.6, 46, 0.07), flat(STAGE.drape, { side: THREE.DoubleSide }), 0, 0.8, -2.85);
 
   // Five cream shell panels with an LED outline; the tall middle one carries the couple's monogram in a hexagon.
-  const panelMat = new THREE.MeshStandardMaterial({ map: fanTex, roughness: 0.8, emissive: STAGE.led, emissiveIntensity: 0 });
-  const ledMat = lamp(STAGE.led, 0.55, 1);
-  for (const [x, w, h] of [[-2.4, 1, 2.6], [-1.4, 1, 3], [0, 1.5, 3.4], [1.4, 1, 3], [2.4, 1, 2.6]]) {
-    const r = w / 2, s = new THREE.Shape();
-    s.moveTo(-r, 0); s.lineTo(-r, h - r); s.absarc(0, h - r, r, Math.PI, 0, true); s.lineTo(r, 0); s.lineTo(-r, 0);
-    const geo = new THREE.ShapeGeometry(s, 20), p = geo.attributes.position, uv = geo.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + r) / w, p.getY(i) / h);
-    at(geo, panelMat, x, 0.8, -2.7);
-    const e = 0.06, pts = [];   // the LED outline: up the left side, over the arch, down the right side
-    for (let k = 0; k <= 4; k++) pts.push(new THREE.Vector3(-r + e, 0.05 + (h - r - 0.05) * k / 4, 0));
-    for (let k = 1; k < 16; k++) { const a = Math.PI * (1 - k / 16); pts.push(new THREE.Vector3(Math.cos(a) * (r - e), h - r + Math.sin(a) * (r - e), 0)); }
-    for (let k = 4; k >= 0; k--) pts.push(new THREE.Vector3(r - e, 0.05 + (h - r - 0.05) * k / 4, 0));
-    const curve = new THREE.CatmullRomCurve3(pts);
-    at(new THREE.TubeGeometry(curve, 90, 0.03, 5), ledMat, x, 0.8, -2.68);
-    for (let k = 0, n = Math.round(curve.getLength() / 0.8); k <= n; k++) { const q = curve.getPoint(k / n); halo(x + q.x, 0.8 + q.y, -2.62); }
+  const panelMat = new THREE.MeshStandardMaterial({ map: fanTex, roughness: 0.8, emissive: STAGE.led, emissiveIntensity: 0, transparent: true, opacity: 0.82 });   // backlit fabric: the drape shows faintly through
+  const edgeMats = [];   // one glow plane per panel; its opacity follows the night
+  // Outlines traced from the reference photo, as [x, y] pixels (y down). outline() fits each into a w x h panel.
+  const WING = [[48, 200], [90, 182], [160, 190], [240, 230], [310, 310], [375, 395], [390, 422], [340, 420], [280, 385], [200, 350], [120, 345], [78, 370], [68, 330], [52, 250]];
+  const STAR = [[275, 140], [300, 128], [380, 118], [440, 58], [470, 52], [495, 75], [508, 150], [512, 260], [500, 350], [490, 420], [430, 420], [405, 380], [360, 300], [310, 200]];
+  const RIBBON = [[512, 110], [540, 75], [630, 40], [715, 6], [735, 15], [738, 110], [730, 200], [728, 262], [650, 300], [610, 360], [600, 420], [560, 420], [540, 330], [520, 210]];
+  const flip = o => o.map(([x, y]) => [-x, y]);
+  function outline(px, w, h) {   // a smooth closed outline in panel units: x centred, y up from the bottom
+    const x0 = Math.min(...px.map(q => q[0])), x1 = Math.max(...px.map(q => q[0])), y0 = Math.min(...px.map(q => q[1])), y1 = Math.max(...px.map(q => q[1]));
+    const c = new THREE.CatmullRomCurve3(px.map(([x, y]) => new THREE.Vector3((x - x0) / (x1 - x0) * w - w / 2, (y1 - y) / (y1 - y0) * h, 0)), true, 'centripetal');
+    return c.getPoints(160).map(v => [v.x, v.y]);
   }
-  const hexY = 3.2;
-  at(new THREE.CircleGeometry(0.8, 6), M.gold, 0, hexY, -2.665);
-  at(new THREE.CircleGeometry(0.72, 6), flat(STAGE.hex), 0, hexY, -2.655);
-  at(new THREE.PlaneGeometry(1.0, 1.0 / MONO_AR), lamp('#ffffff', 0.85, 1, { map: monoTex(MONOGRAMS.stage), transparent: true, depthWrite: false }), 0, hexY, -2.645);
+  function edgeGlow(pts, w, h) {   // a thick warm LED strip round the panel edge, blooming outward onto the drape and inward over the fabric
+    const k = 110, m = 0.6, c = document.createElement('canvas'); c.width = Math.round((w + 2 * m) * k); c.height = Math.round((h + 2 * m) * k);
+    const g = c.getContext('2d');
+    const path = () => { g.beginPath(); pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo']((m + w / 2 + x) * k, (m + h - y) * k)); g.closePath(); };
+    g.lineJoin = 'round'; g.shadowColor = STAGE.led;
+    for (const [blur, wd, a] of [[44, 10, 0.3], [22, 8, 0.45], [9, 6, 0.6]]) { g.shadowBlur = blur; g.lineWidth = wd; g.strokeStyle = 'rgba(255,226,160,' + a + ')'; path(); g.stroke(); }
+    g.shadowBlur = 0; g.lineWidth = 5; g.strokeStyle = '#fff6dc'; path(); g.stroke();
+    return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
+  }
+  // Two sweeping wings, two star-tipped fans, and a tall folded ribbon in the middle that carries the monogram.
+  for (const [px, x, w, h, z] of [[WING, -1.95, 2.0, 2.4, -2.74], [flip(WING), 1.95, 2.0, 2.4, -2.74], [STAR, -1.15, 1.3, 3.2, -2.72], [flip(STAR), 1.15, 1.3, 3.2, -2.72], [RIBBON, 0, 1.4, 3.6, -2.7]]) {
+    const pts = outline(px, w, h), geo = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([a, b]) => new THREE.Vector2(a, b))), 4), p = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + w / 2) / w, p.getY(i) / h);
+    at(geo, panelMat, x, 0.8, z);
+    const em = edgeGlow(pts, w, h); edgeMats.push(em);
+    at(new THREE.PlaneGeometry(w + 1.2, h + 1.2), em, x, 0.8 + h / 2, z + 0.01);
+  }
+  const hexY = 3.3;   // the monogram sits in a gold hexagon outline straight on the white fabric, as in the photo
+  at(new THREE.RingGeometry(0.62, 0.69, 6), M.gold, 0, hexY, -2.67);
+  at(new THREE.PlaneGeometry(1.0, 1.0 / MONO_AR), lamp('#ffffff', 0.85, 1, { map: monoTex(MONOGRAMS.stage), transparent: true, depthWrite: false }), 0, hexY, -2.66);
 
   // Cream and gold channel-tufted sofa on gold legs.
   const sofaMat = flat(STAGE.sofa, { roughness: 0.7 });
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) cyl(mand, 0.035, 0.03, 0.22, 6, M.gold, sx * 1.05, 0.8, -1.55 + sz * 0.38);
   box(mand, 2.4, 0.3, 0.95, sofaMat, 0, 1.02, -1.55);
-  box(mand, 2.4, 0.9, 0.22, sofaMat, 0, 1.32, -1.98);
+  box(mand, 2.4, 0.7, 0.22, sofaMat, 0, 1.32, -1.98);
   for (const s of [-1, 1]) box(mand, 0.22, 0.62, 0.95, sofaMat, s * 1.31, 1.02, -1.55);
-  box(mand, 2.54, 0.05, 0.26, M.gold, 0, 2.22, -1.98);
-  at(new THREE.PlaneGeometry(2.3, 0.78), new THREE.MeshStandardMaterial({ map: channelTex, roughness: 0.7 }), 0, 1.77, -1.865);
+  box(mand, 2.54, 0.05, 0.26, M.gold, 0, 2.02, -1.98);
+  at(new THREE.PlaneGeometry(2.3, 0.6), new THREE.MeshStandardMaterial({ map: channelTex, roughness: 0.7 }), 0, 1.67, -1.865);
 
   // Two chandeliers hung from the ceiling, two gold rings of bulbs with crystal drops.
   for (const cx of [-1.7, 1.7]) {
@@ -602,13 +614,6 @@ if (R) {
     cyl(mand, 0.08, 0.08, 0.03, 8, M.gold, x, 0.8, 0.1); cyl(mand, 0.022, 0.022, h, 5, M.gold, x, 0.8, 0.1);
     bulb(x, 0.8 + h + 0.07, 0.1, 1.3);
   });
-  // Two globe-lamp stands at the front corners.
-  const globeMat = lamp(STAGE.globe, 0.9, 1);
-  for (const sx of [-1, 1]) {
-    const x = sx * 2.6, z = 1.6;
-    cyl(mand, 0.18, 0.2, 0.05, 10, M.gold, x, 0.8, z); cyl(mand, 0.03, 0.03, 1.1, 6, M.gold, x, 0.85, z);
-    at(new THREE.SphereGeometry(0.26, 12, 10), globeMat, x, 2.2, z); halo(x, 2.2, z, true);
-  }
   // Four floor spotlights, each throwing a faint beam up the panels once it is dark.
   const beamMat = new THREE.MeshBasicMaterial({ color: STAGE.beam, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const beamGeo = new THREE.ConeGeometry(0.5, 3, 14, 1, true).translate(0, -1.5, 0);   // apex at the lamp, widening away from it
@@ -640,7 +645,7 @@ if (R) {
   const lightStage = night => {
     glow.forEach(g => g.m.color.copy(g.c).multiplyScalar(g.day + (g.night - g.day) * night));
     haloS.opacity = 0.08 + 0.72 * night; haloL.opacity = 0.05 + 0.6 * night;
-    beamMat.opacity = 0.1 * night; panelMat.emissiveIntensity = 0.12 * night; stageLight.intensity = 0.1 + 0.7 * night;
+    beamMat.opacity = 0.1 * night; panelMat.emissiveIntensity = 0.12 * night; panelMat.color.setScalar(1 - 0.22 * night); edgeMats.forEach(m => { m.opacity = 0.3 + 0.7 * night; }); stageLight.intensity = 0.1 + 0.7 * night;
   };
 
   // Tiruchengode hill (Nagagiri), rebuilt from seven reference photos: two tall blocky granite domes on the left (the higher one capped
