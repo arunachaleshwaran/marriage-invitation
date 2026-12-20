@@ -751,14 +751,29 @@ if (R) {
     scene.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: '#e4d9c6', side: THREE.DoubleSide })));
   }
 
-  // Palms behind both buildings.
-  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.28, 6.5, 5), leafGeo = new THREE.BoxGeometry(3.6, 0.06, 0.7);
+  // Palms behind both buildings: a gently leaning, ringed trunk under a crown of arching feather fronds (a rachis with leaflet pairs, built once and reused).
+  const frondPos = [];
+  const rach = t => [3.6 * t, 1.6 * t - 1.9 * t * t];   // rises, then droops
+  for (let i = 0; i < 9; i++) {
+    const t = 0.06 + i * 0.1, [px, py] = rach(t), [qx, qy] = rach(t + 0.12), [tx, ty] = rach(t + 0.2), len = 1.25 * (1 - t * 0.5);
+    for (const side of [-1, 1]) frondPos.push(px, py, 0, qx, qy, 0, tx, ty - 0.35 * len, side * len);   // broad blade from the rachis, drooping outward
+  }
+  const frondGeo = new THREE.BufferGeometry(); frondGeo.setAttribute('position', new THREE.Float32BufferAttribute(frondPos, 3)); frondGeo.computeVertexNormals();
+  const frondMat = M.leaf.clone(); frondMat.side = THREE.DoubleSide;
+  const trunkGeo = new THREE.CylinderGeometry(0.2, 0.32, 1.1, 6), ringGeo = new THREE.CylinderGeometry(0.33, 0.33, 0.07, 6);
   for (let k = 0; k < 9; k++) {
-    const g = new THREE.Group(), x = -34 + k * 8 + rand() * 3, z = -11 - rand() * 14;
-    const tr = new THREE.Mesh(trunkGeo, M.wood); tr.position.y = 3.25; g.add(tr);
-    for (let j = 0; j < 7; j++) {
-      const pivot = new THREE.Group(); pivot.position.y = 6.5; pivot.rotation.y = j / 7 * Math.PI * 2;
-      const l = new THREE.Mesh(leafGeo, M.leaf); l.position.x = 1.7; l.rotation.z = -0.35; pivot.add(l); g.add(pivot);
+    const g = new THREE.Group(), x = -34 + k * 8 + rand() * 3, z = -11 - rand() * 14, lean = (rand() - 0.5) * 0.5;
+    const trunk = new THREE.Group(); g.add(trunk);
+    for (let y = 0; y < 7; y++) {   // stacked segments, each leaning a little further, so the trunk curves
+      const seg = new THREE.Mesh(trunkGeo, M.wood), r = new THREE.Mesh(ringGeo, M.dark);
+      seg.position.set(lean * y * y * 0.03, y * 1.05 + 0.55, 0); r.position.set(seg.position.x, y * 1.05 + 0.02, 0);
+      trunk.add(seg, r);
+    }
+    const topX = lean * 36 * 0.03, topY = 7.3;
+    for (let j = 0; j < 8; j++) {
+      const pivot = new THREE.Group(); pivot.position.set(topX, topY, 0); pivot.rotation.y = j / 8 * Math.PI * 2 + (j % 2) * 0.15;
+      pivot.add(new THREE.Mesh(frondGeo, frondMat));
+      pivot.scale.setScalar(0.9 + (j % 3) * 0.08); g.add(pivot);
     }
     g.position.set(x, 0, z); g.rotation.y = rand() * 6; scene.add(g);
   }
