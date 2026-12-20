@@ -8,9 +8,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Arunachaleshwaran &amp; Mayuri Priya | Invitation">
 <meta property="og:url" content="https://arunachaleshwaran.github.io/marriage-invitation/">
-<meta property="og:image" content="https://arunachaleshwaran.github.io/marriage-invitation/preview.jpg?v=2">
+<meta property="og:image" content="https://arunachaleshwaran.github.io/marriage-invitation/preview.jpg?v=4">
 <meta property="og:image:width" content="964">
-<meta property="og:image:height" content="1179">
+<meta property="og:image:height" content="1140">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="claude:search" content="An interactive 3D invitation for Arunachaleshwaran and Mayuri Priya. A low-poly mandapam and temple glow with marigold garlands and diyas while the sky moves from golden hour to night to pre-dawn. Tabs show the engagement, reception and marriage with date, time and a Maps link to the venue in Tiruchengode. Works on phones and desktops.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,14 +19,14 @@
 <style>
 /* Layout idea: full-screen 3D canvas; couple's names on top, one event panel and three event tabs pinned to the bottom. */
 :root {
-  --maroon: #5e1220;
-  --kumkum: #a3202b;
-  --saffron: #e8871e;
-  --gold: #8a5a0f;
-  --cream: #fff4dc;
-  --ink: #36181a;
-  --panel: rgba(255, 244, 220, 0.94);
-  --line: rgba(138, 90, 15, 0.45);
+  --deep: #0c4a52;
+  --teal: #14808a;
+  --gold-lt: #cfa64e;
+  --gold: #86671c;
+  --cream: #fbf5e6;
+  --ink: #17383c;
+  --panel: rgba(251, 245, 230, 0.94);
+  --line: rgba(134, 103, 28, 0.45);
   --display: 'Rozha One', Georgia, serif;
   --body: 'Mukta', system-ui, -apple-system, sans-serif;
   color-scheme: light;
@@ -34,12 +34,12 @@
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  background: #2a1030; color: var(--ink);
+  background: #08262c; color: var(--ink);
   font: 400 16px/1.5 var(--body);
   overflow: hidden; overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
-  --hero: #3a1414; --hero-glow: rgba(255, 236, 200, .85);
+  --hero: #0c3036; --hero-glow: rgba(255, 236, 200, .85);
 }
-body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
+body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(4, 28, 32, .75); }
 #gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 #gl:active { cursor: grabbing; }
 .ui {
@@ -56,12 +56,12 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
 .panel {
   width: min(100%, 350px); padding: 6px 16px 14px; border-radius: 18px; overflow: hidden;
   background: var(--panel); border: 1px solid var(--line);
-  box-shadow: 0 10px 30px rgba(40, 0, 20, .35); pointer-events: auto;
+  box-shadow: 0 10px 30px rgba(0, 30, 34, .35); pointer-events: auto;
 }
-.strip { height: 12px; margin: 0 -16px 8px; background: radial-gradient(circle at 7px 6px, var(--saffron) 3.5px, transparent 4.5px) 0 0 / 14px 12px repeat-x; border-bottom: 1px solid var(--line); }
+.strip { height: 12px; margin: 0 -16px 8px; background: radial-gradient(circle at 7px 6px, var(--gold-lt) 3.5px, transparent 4.5px) 0 0 / 14px 12px repeat-x; border-bottom: 1px solid var(--line); }
 .meta { margin: 0; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); font-weight: 600; }
-.panel h2 { margin: 2px 0 0; font: 400 32px/1.15 var(--display); color: var(--maroon); }
-.time { margin: 0 0 10px; font-size: 22px; font-weight: 600; color: var(--kumkum); }
+.panel h2 { margin: 2px 0 0; font: 400 32px/1.15 var(--display); color: var(--deep); }
+.time { margin: 0 0 10px; font-size: 22px; font-weight: 600; color: var(--teal); }
 .venue { padding-top: 10px; border-top: 1px dashed var(--line); }
 .vline { margin: 2px 0 10px; line-height: 1.2; }   /* name and town run on as one paragraph, so a wrapped name leaves the town beside its last word */
 .vname { font: 400 21px/1.2 var(--display); }
@@ -69,14 +69,14 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
 .vaddr.below { display: block; margin-left: 0; }
 .btn {
   min-height: 44px; padding: 0 20px; border-radius: 999px; border: 0;
-  background: var(--maroon); color: var(--cream); font: 600 15px/1 var(--body);
+  background: var(--deep); color: var(--cream); font: 600 15px/1 var(--body);
   display: inline-flex; align-items: center; gap: 8px; text-decoration: none; cursor: pointer;
 }
 .btn svg { width: 18px; height: 18px; flex: none; fill: currentColor; }
 .tabs { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); pointer-events: auto; max-width: 100%; }
 .tab { min-height: 44px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: 600 15px var(--body); cursor: pointer; white-space: nowrap; }
-.tab[aria-selected="true"] { background: var(--maroon); color: #ffd98a; }
-.btn:focus-visible, .tab:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+.tab[aria-selected="true"] { background: var(--deep); color: #f0d48a; }
+.btn:focus-visible, .tab:focus-visible { outline: 3px solid var(--gold-lt); outline-offset: 2px; }
 #nogl { display: none; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--panel); font-size: 14px; }
 .nogl #nogl { display: block; pointer-events: auto; }
 .thumb .dock { display: none; }
@@ -147,7 +147,7 @@ if (/[?&]thumb\b/.test(location.search)) document.body.classList.add('thumb'); /
 // look: where the camera aims; yaw/pitch/dist: where it stands; night: 0 golden hour, 1 full night; phoneZoom: optional, scales dist on phones (default 1).
 const SHOTS = {
   engagement: { look: [-13, 2.2, 0], yaw: 0.3,   pitch: 0.08, dist: 14.5, phoneZoom: 1.12, night: 0,   skyTop: '#f2a154', skyBot: '#ffe5b8', ground: '#cfa56b' },
-  reception:  { look: [-13, 2.2, 0], yaw: -0.4,  pitch: 0.06, dist: 14.5, phoneZoom: 1.12, night: 1,   skyTop: '#170c30', skyBot: '#8a2b4a', ground: '#34202e' },
+  reception:  { look: [-13, 2.2, 0], yaw: -0.4,  pitch: 0.06, dist: 14.5, phoneZoom: 1.12, night: 1,   skyTop: '#06202c', skyBot: '#1f6a74', ground: '#16302f' },
   wedding:    { look: [14, 4.6, -3], yaw: 0.25,  pitch: 0.12, dist: 25, phoneZoom: 0.9, night: 0.6, skyTop: '#2a2860', skyBot: '#f59a6b', ground: '#4a3340' }
 };
 const EV = CONFIG.events;
@@ -212,7 +212,7 @@ if (R) {
 
   const flat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, flatShading: true, roughness: 0.9 }, o));
   const M = {
-    sand: flat('#e2b57e'), red: flat('#b8402b'), cream: flat('#f6e8d0'), maroon: flat('#7a1f2b'),
+    sand: flat('#e2b57e'), red: flat('#b8402b'), cream: flat('#f6e8d0'), deep: flat('#0f5f66'),
     gold: flat('#d9a441', { metalness: 0.5, roughness: 0.45, emissive: '#5a3b00', emissiveIntensity: 0.35 }),
     wood: flat('#5a3a28'), dark: flat('#2a1410'), copper: flat('#b86b3a'), leaf: flat('#3f7d3a'), white: flat('#ffffff'),
     // gopuram colours, read off the temple photos
@@ -281,11 +281,11 @@ if (R) {
     const x = c.getContext('2d'); x.translate(256, 256);
     const ring = (r, col, w) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.arc(0, 0, r, 0, 7); x.stroke(); };
     const petal = (a, y, rx, ry, col) => { x.save(); x.rotate(a); x.fillStyle = col; x.beginPath(); x.ellipse(0, y, rx, ry, 0, 0, 7); x.fill(); x.restore(); };
-    ring(240, '#fff4dc', 10); ring(222, '#d6292f', 6);
+    ring(240, '#fff4dc', 10); ring(222, '#14808a', 6);
     for (let k = 0; k < 16; k++) petal(k / 16 * Math.PI * 2, -170, 22, 52, k % 2 ? '#fff4dc' : '#f59e0b');
-    for (let k = 0; k < 8; k++) petal(k / 8 * Math.PI * 2 + 0.39, -100, 24, 56, '#d6292f');
+    for (let k = 0; k < 8; k++) petal(k / 8 * Math.PI * 2 + 0.39, -100, 24, 56, '#14808a');
     for (let k = 0; k < 32; k++) petal(k / 32 * Math.PI * 2, -205, 6, 6, '#fff4dc');
-    x.fillStyle = '#fbbf24'; x.beginPath(); x.arc(0, 0, 44, 0, 7); x.fill(); x.fillStyle = '#d6292f'; x.beginPath(); x.arc(0, 0, 18, 0, 7); x.fill();
+    x.fillStyle = '#fbbf24'; x.beginPath(); x.arc(0, 0, 44, 0, 7); x.fill(); x.fillStyle = '#14808a'; x.beginPath(); x.arc(0, 0, 18, 0, 7); x.fill();
     return new THREE.CanvasTexture(c);
   }
   const rangoliMat = new THREE.MeshBasicMaterial({ map: rangoliTexture(), transparent: true, depthWrite: false, fog: false });
@@ -297,12 +297,26 @@ if (R) {
   const mand = new THREE.Group(); mand.position.set(-13, 0, 0); scene.add(mand);
   box(mand, 8, 0.5, 8, M.cream, 0, 0, 0);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    cyl(mand, 0.24, 0.28, 3.9, 8, M.maroon, sx * 3.2, 0.5, sz * 3.2);
+    cyl(mand, 0.24, 0.28, 3.9, 8, M.deep, sx * 3.2, 0.5, sz * 3.2);
     box(mand, 0.9, 0.2, 0.9, M.gold, sx * 3.2, 0.5, sz * 3.2);
     box(mand, 0.9, 0.25, 0.9, M.gold, sx * 3.2, 4.3, sz * 3.2);
   }
   for (const s of [-1, 1]) { box(mand, 6.9, 0.3, 0.3, M.gold, 0, 4.55, s * 3.2); box(mand, 0.3, 0.3, 6.9, M.gold, s * 3.2, 4.55, 0); }
-  const roof = new THREE.Mesh(new THREE.ConeGeometry(6.3, 2.8, 4), M.maroon); roof.rotation.y = Math.PI / 4; roof.position.y = 4.85 + 1.4; mand.add(roof);
+  // Roof: tile bands in two golds, a gold eave trim, four hip ridges with corner knobs.
+  const roof = new THREE.Group(); roof.position.y = 4.85; mand.add(roof);
+  const tileA = flat('#c79a3f', { metalness: 0.4, roughness: 0.5 }), tileB = flat('#a8782a', { metalness: 0.4, roughness: 0.5 }), RR = 6.3, RH = 2.8, BANDS = 8;
+  for (let i = 0; i < BANDS; i++) {
+    const f0 = i / BANDS, f1 = (i + 1) / BANDS;   // each band is a slice of the pyramid, a hair larger than the slope so it shows as a tile row
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(RR * (1 - f1) + 0.03, RR * (1 - f0) + 0.03, RH / BANDS, 4), i % 2 ? tileB : tileA);
+    band.rotation.y = Math.PI / 4; band.position.y = RH * (f0 + f1) / 2; roof.add(band);
+  }
+  const trim = new THREE.Mesh(new THREE.CylinderGeometry(RR + 0.12, RR + 0.12, 0.2, 4), M.gold); trim.rotation.y = Math.PI / 4; trim.position.y = 0.02; roof.add(trim);
+  const tilt = Math.atan2(RH, RR), ridgeLen = Math.hypot(RR, RH);
+  for (let k = 0; k < 4; k++) {
+    const hip = new THREE.Group(); hip.rotation.y = k * Math.PI / 2 + Math.PI / 4; roof.add(hip);
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(ridgeLen, 0.16, 0.16), M.gold); ridge.rotation.z = -tilt; ridge.position.set(RR / 2, RH / 2, 0); hip.add(ridge);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.26, 8, 6), M.gold); knob.position.set(RR + 0.1, 0.05, 0); hip.add(knob);
+  }
   const fin = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 6), M.gold); fin.position.y = 7.9; mand.add(fin);
   cyl(mand, 0.02, 0.2, 0.9, 6, M.gold, 0, 8.0, 0);
   swag([-16.2, 4.3, 3.2], [-9.8, 4.3, 3.2], 0.9, 26);
@@ -501,9 +515,9 @@ if (R) {
   // Mandapam stage, from the wedding-stage photo. Its colours are all in STAGE, so a new palette is one edit.
   // Engagement (morning): ambient light does the work and the lights are dim. Reception (night): the lights glow, with halos and a warm point light.
   const STAGE = {
-    carpet: '#5e1620', carpetGold: '#c79a3f', skirt: '#6f1b27', drape: '#561421', hex: '#4a1019',
+    carpet: '#0b4a52', carpetGold: '#c79a3f', skirt: '#0d5a60', drape: '#0f6d72', hex: '#0a4a50',
     panel: '#f8f0e0', panelRib: '#d8c6a2', led: '#ffe3ad',
-    sofa: '#f6ecd6', sofaLine: '#d2b373',
+    sofa: '#b8892c', sofaLine: '#7d5a16',
     bulb: '#ffd98a', globe: '#fff4da', crystal: '#e9f3ff', beam: '#ffe0a0', halo: 0xffd89a,
     flowerWhite: '#ffffff', flowerPink: '#f4a9c4', leaf: '#3f7d3a'
   };
@@ -733,7 +747,7 @@ if (R) {
   }
 
   const hillTem = new THREE.Group(); hillTem.position.set(26, hillY(26, crestZ - 1.5) - .3, crestZ - 1.5); hillTem.scale.setScalar(.75); scene.add(hillTem);   // temple on the crest
-  box(hillTem, 9, 1.1, 1.2, M.cream, 0, 0, 0); box(hillTem, 9.3, .15, 1.5, M.maroon, 0, 1.1, 0);
+  box(hillTem, 9, 1.1, 1.2, M.cream, 0, 0, 0); box(hillTem, 9.3, .15, 1.5, M.deep, 0, 1.1, 0);
   for (let x = -4.2; x <= 4.21; x += .7) box(hillTem, .3, 1.1, .05, M.red, x, 0, .62);   // red-and-white striped wall
   [[2.6, M.red], [2.1, M.cream], [1.6, M.pink], [1.1, M.teal]].forEach(([w, m], k) => box(hillTem, w, .75, w * .7, m, -1.5, 1.25 + k * .75, 0));
   box(hillTem, 1.3, .3, .8, M.tile, -1.5, 4.25, 0); cyl(hillTem, 0.03, 0.12, 0.7, 6, M.gold, -1.5, 4.55, 0);
