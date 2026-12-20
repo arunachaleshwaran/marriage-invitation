@@ -49,8 +49,7 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
 }
 .hero { text-align: center; color: var(--hero); text-shadow: 0 1px 14px var(--hero-glow); }
 .ready .hero { transition: color .8s; }
-.om { margin: 0; font: 600 18px/1.5 'Noto Serif Tamil', var(--body); }   /* no letter-spacing: it can break Tamil conjuncts */
-.eyebrow { margin: 4px 0 0; font-size: 13px; letter-spacing: .2em; text-transform: uppercase; opacity: .9; }
+.eyebrow { margin: 4px 0 0; font-size: 15px; letter-spacing: .2em; text-transform: uppercase; opacity: .9; }
 .hero h1 { margin: 4px 0; font: 400 clamp(32px, 8vw, 68px)/1.1 var(--display); text-wrap: balance; }
 .when { margin: 0; font-size: 18px; font-weight: 600; }
 .dock { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 10px; }
@@ -80,7 +79,7 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
 #nogl { display: none; margin: 0; padding: 10px 14px; border-radius: 12px; background: var(--panel); font-size: 14px; }
 .nogl #nogl { display: block; pointer-events: auto; }
 .thumb .dock { display: none; }
-@media (max-height: 560px) { .eyebrow, .om { display: none; } .hero h1 { font-size: 30px; } .panel h2 { font-size: 24px; } .time { font-size: 18px; margin-bottom: 6px; } }
+@media (max-height: 560px) { .eyebrow { display: none; } .hero h1 { font-size: 30px; } .panel h2 { font-size: 24px; } .time { font-size: 18px; margin-bottom: 6px; } }
 @media (prefers-reduced-motion: reduce) { .ready .hero { transition: none; } }
 </style>
 </head>
@@ -89,8 +88,7 @@ body[data-tone="night"] { --hero: #fff1d6; --hero-glow: rgba(30, 8, 30, .75); }
 
 <div class="ui">
   <section class="hero" id="hero">
-    <p class="om" lang="ta">அன்பின் பெயரால்</p>
-    <p class="eyebrow">Together with their families</p>
+    <p class="eyebrow">Always Forever</p>
     <h1><span id="names"></span></h1>
     <p class="when" id="when"></p>
   </section>
