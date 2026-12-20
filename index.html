@@ -853,9 +853,35 @@ if (R) {
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('wheel', e => { e.preventDefault(); zoomT = clamp(zoomT + e.deltaY * 0.001, 0.7, 1.3); }, { passive: false });
 
+  /* ----- Motion blur: while the camera moves, render to a target with depth, then smear each pixel along its own screen-space motion (reprojected through last frame's camera, so near things streak more than far ones). At rest the scene goes straight to the canvas, keeping its MSAA edges and costing nothing extra. ----- */
+  const SHUTTER = 1 / 60, BLUR_MIN = 0.02;   // seconds the virtual shutter stays open; sum of |ΔviewProjection| below which the pass is skipped (~1px/frame)
+  const rt = new THREE.WebGLRenderTarget(1, 1, { depthTexture: new THREE.DepthTexture(1, 1, THREE.UnsignedIntType) });
+  const blurMat = new THREE.ShaderMaterial({
+    uniforms: { tColor: { value: rt.texture }, tDepth: { value: rt.depthTexture }, invVP: { value: new THREE.Matrix4() }, prevVP: { value: new THREE.Matrix4() }, scale: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `
+      uniform sampler2D tColor, tDepth; uniform mat4 invVP, prevVP; uniform float scale; varying vec2 vUv;
+      void main() {
+        vec4 w = invVP * vec4(vUv * 2. - 1., texture2D(tDepth, vUv).x * 2. - 1., 1.);
+        vec4 p = prevVP * vec4(w.xyz / w.w, 1.);
+        vec2 v = (vUv - (p.xy / p.w * .5 + .5)) * scale;
+        float l = length(v); if (l > .06) v *= .06 / l;
+        float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))));   // per-pixel offset hides banding between samples
+        vec4 c = vec4(0.);
+        for (int i = 0; i < 12; i++) c += texture2D(tColor, vUv + v * ((float(i) + j) / 12. - .5));
+        gl_FragColor = c / 12.;
+      }`,
+    depthTest: false, depthWrite: false
+  });
+  const blurScene = new THREE.Scene(), blurCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  blurScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), blurMat));
+  const vp = new THREE.Matrix4(), prevVP = new THREE.Matrix4(), bufSize = new THREE.Vector2();
+  let fresh = true;   // no valid previous camera yet (first frame, or just resized)
+
   function resize() {
     const w = innerWidth, h = innerHeight; R.setSize(w, h, false);
     camera.aspect = w / h; camera.fov = w / h < 1 ? 70 : 52; camera.updateProjectionMatrix();
+    R.getDrawingBufferSize(bufSize); rt.setSize(bufSize.x, bufSize.y); fresh = true;
   }
   addEventListener('resize', resize); addEventListener('orientationchange', resize); resize();
 
@@ -877,7 +903,13 @@ if (R) {
       flameMat.size = 1.15 + 0.12 * Math.sin(t * 9) + 0.08 * Math.sin(t * 13.7);
       drift(dt, t);
     }
-    R.render(scene, camera);
+    camera.updateMatrixWorld(); vp.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+    let moved = 0; for (let i = 0; i < 16; i++) moved += Math.abs(vp.elements[i] - prevVP.elements[i]);
+    if (!reduce && !fresh && moved > BLUR_MIN) {
+      blurMat.uniforms.invVP.value.copy(vp).invert(); blurMat.uniforms.prevVP.value.copy(prevVP); blurMat.uniforms.scale.value = SHUTTER / dt;
+      R.setRenderTarget(rt); R.render(scene, camera); R.setRenderTarget(null); R.render(blurScene, blurCam);
+    } else R.render(scene, camera);
+    prevVP.copy(vp); fresh = false;
     requestAnimationFrame(frame);
   }
   snap();   // first frame starts on the event named in the link, with no easing
