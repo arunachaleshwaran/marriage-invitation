@@ -639,7 +639,8 @@ if (R) {
   const beamGeo = new THREE.ConeGeometry(0.5, 3, 14, 1, true).translate(0, -1.5, 0);   // apex at the lamp, widening away from it
   for (const x of [-2.5, -0.85, 0.85, 2.5]) {
     cyl(mand, 0.1, 0.12, 0.14, 8, M.dark, x, 0.8, 1.7);
-    at(beamGeo, beamMat, x, 0.98, 1.7).rotation.x = Math.PI / 2 + 0.96;   // aims up and back at the panels
+    const beam = at(beamGeo, beamMat, x, 0.98, 1.7), d = new THREE.Vector3(x * 0.2, 2.5, -2.2).sub(beam.position);   // all four converge a little above the sofa
+    beam.scale.y = d.length() / 3; beam.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.normalize());
     halo(x, 0.98, 1.7);
   }
   // White and pink flowers along the front edge, and a white bouquet on a gold stand.
@@ -665,7 +666,7 @@ if (R) {
   const lightStage = night => {
     glow.forEach(g => g.m.color.copy(g.c).multiplyScalar(g.day + (g.night - g.day) * night));
     haloS.opacity = 0.08 + 0.72 * night; haloL.opacity = 0.05 + 0.6 * night;
-    beamMat.opacity = 0.1 * night; panelMat.emissiveIntensity = 0.12 * night; panelMat.color.setScalar(1 - 0.22 * night); edgeMats.forEach(m => { m.opacity = 0.3 + 0.7 * night; }); stageLight.intensity = 0.1 + 0.7 * night;
+    beamMat.opacity = 0.06 * night; panelMat.emissiveIntensity = 0.12 * night; panelMat.color.setScalar(1 - 0.22 * night); edgeMats.forEach(m => { m.opacity = 0.3 + 0.7 * night; }); stageLight.intensity = 0.1 + 0.7 * night;
   };
 
   // Tiruchengode hill (Nagagiri), rebuilt from seven reference photos: two tall blocky granite domes on the left (the higher one capped
